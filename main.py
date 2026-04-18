@@ -1,4 +1,7 @@
 from streamlit import streamlit as st
+from api_call import generate_note, generate_quiz
+from PIL import Image
+from text_to_voice import text_to_voice
 
 st.set_page_config(page_title="Note Summary and Quiz Generator", page_icon=":memo:", layout="centered")
 
@@ -41,8 +44,28 @@ if(button_clicked):
             st.subheader("Your Notes", anchor=False)
             st.write("Based on the images you uploaded, here is a summary of your notes in note form.")
 
+            pill_images = []
+
+            for image in images:
+                img = Image.open(image)
+                pill_images.append(img)
+            
+            with st.spinner("AI is Generating summary..."):
+                note = generate_note(pill_images)
+                st.markdown(note)
+
+        with st.container(border=True):
+            st.subheader("Audio Transcript", anchor=False)
+            with st.spinner("AI is Generating audio transcript..."):
+                generated_note = note.replace("#","").replace("*","").replace("-","").replace("`"," ")
+                audio_data = text_to_voice(generated_note)
+                st.audio(audio_data, format='audio/mp3')
+
         with st.container(border=True):
             st.subheader(f"Quiz - {selected_difficulty} Difficulty", anchor=False)
-            st.write("Based on the images you uploaded, here is a quiz to test your knowledge of the material.")
+
+            with st.spinner("AI is Generating quiz..."):
+                quiz = generate_quiz(pill_images, selected_difficulty)
+                st.markdown(quiz)
 
 
